@@ -1,0 +1,27 @@
+{
+  "stream_watermark_start": {
+    "prefix": "stream_watermark_start",
+    "body": "stream_watermark_start()",
+    "description": "Stream Watermark \u00b7 Advance an event-time watermark monotonically and route late arrivals for correction."
+  },
+  "stream_watermark_step": {
+    "prefix": "stream_watermark_step",
+    "body": "stream_watermark_step(${1:snapshot}, ${2:event}, ${3:value})",
+    "description": "Stream Watermark \u00b7 Advance an event-time watermark monotonically and route late arrivals for correction."
+  },
+  "stream_watermark_command": {
+    "prefix": "stream_watermark_command",
+    "body": "stream_watermark_command(${1:snapshot})",
+    "description": "Stream Watermark \u00b7 Advance an event-time watermark monotonically and route late arrivals for correction."
+  },
+  "stream_watermark_replay": {
+    "prefix": "stream_watermark_replay",
+    "body": "stream_watermark_replay(${1:events}, ${2:values})",
+    "description": "Stream Watermark \u00b7 Advance an event-time watermark monotonically and route late arrivals for correction."
+  },
+  "Import stream_watermark": {
+    "prefix": "use_stream_watermark",
+    "body": "use vendor::stream_watermark::stream_watermark;",
+    "description": "Import the installed Stream Watermark module"
+  }
+}

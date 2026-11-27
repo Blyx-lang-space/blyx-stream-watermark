@@ -1,0 +1,38 @@
+use std::cli;
+use vendor::stream_watermark::stream_watermark;
+
+fn main() {
+    let mut state = stream_watermark_start();
+    state = stream_watermark_step(state, "begin", 10.0);
+    println!(stream_watermark_command(state));
+    state = stream_watermark_step(state, "record", 8.0);
+    println!(stream_watermark_command(state));
+    state = stream_watermark_step(state, "record", 10.0);
+    println!(stream_watermark_command(state));
+    state = stream_watermark_step(state, "advance", 12.0);
+    println!(stream_watermark_command(state));
+    state = stream_watermark_step(state, "advance", 11.0);
+    println!(stream_watermark_command(state));
+    state = stream_watermark_step(state, "stop", 0.0);
+    println!(stream_watermark_command(state));
+    println!(len(stream_watermark_step([], "bad", 0.0)));
+    println!(stream_watermark_command(stream_watermark_step(stream_watermark_start(), "unrecognized", 0.0)));
+    println!(len(stream_watermark_replay(args_new(), [1])));
+    let mut events = args_new();
+    events = args_push(events, "begin");
+    events = args_push(events, "record");
+    events = args_push(events, "record");
+    events = args_push(events, "advance");
+    events = args_push(events, "stop");
+    println!(stream_watermark_command(stream_watermark_replay(events, [10, 8, 10, 12, 0])));
+    let branch_0 = stream_watermark_step([0, 0, 0], "begin", 0.0);
+    println!(at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && stream_watermark_command(branch_0) == "seed_watermark");
+    let branch_1 = stream_watermark_step([1, 0, 0], "advance", 1.0);
+    println!(at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && stream_watermark_command(branch_1) == "emit_watermark");
+    let branch_2 = stream_watermark_step([1, 1, 0], "record", 0.0);
+    println!(at(branch_2, 0) == 1.0 && at(branch_2, 1) == 1.0 && stream_watermark_command(branch_2) == "route_late");
+    let branch_3 = stream_watermark_step([1, 0, 0], "record", 0.0);
+    println!(at(branch_3, 0) == 1.0 && at(branch_3, 1) == 0.0 && stream_watermark_command(branch_3) == "route_ontime");
+    let branch_4 = stream_watermark_step([1, 0, 0], "stop", 0.0);
+    println!(at(branch_4, 0) == 2.0 && at(branch_4, 1) == 0.0 && stream_watermark_command(branch_4) == "flush_windows");
+}
