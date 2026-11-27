@@ -1,10 +1,12 @@
 # Stream Watermark
 
-![Package logo](vendor/stream_watermark/assets/logo.png)
+![Northern gannet](vendor/stream_watermark/assets/logo.png)
 
 Advance an event-time watermark monotonically and route late arrivals for correction.
 
-Data systems and queues · framework · 0.1.1
+Data systems and queues · framework · 0.1.2
+
+Framework bird: Northern gannet.
 
 ## Drive the workflow
 
@@ -37,10 +39,10 @@ Run `blyxc native-run main.blyx` to reproduce `expected.txt`. Run `blyxc native-
 ## Try the published project
 
 ```sh
-nest demo stream_watermark@0.1.1
+nest demo stream_watermark@0.1.2
 blyxc native-run stream_watermark-demo/main.blyx
 ```
 
-Install with `nest add stream_watermark@0.1.1` and import `vendor::stream_watermark::stream_watermark`.
+Install with `nest add stream_watermark@0.1.2` and import `vendor::stream_watermark::stream_watermark`.
 
 Maintained by Rahul Chaube. [Blyx](https://www.blyx-lang.space) · [GitHub](https://github.com/Rahulchaube1) · [LinkedIn](https://www.linkedin.com/in/rahulchaube1) · [Sponsor](https://github.com/sponsors/Rahulchaube1)

@@ -2,7 +2,7 @@
   "name": "blyx-stream-watermark",
   "displayName": "Stream Watermark for Blyx",
   "publisher": "RahulChaube",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Advance an event-time watermark monotonically and route late arrivals for correction.",
   "license": "MIT",
   "engines": {
