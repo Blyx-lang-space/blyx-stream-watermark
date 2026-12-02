@@ -1,0 +1,60 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use stream_watermark;
+
+pub fn stream_watermark_verify_install() -> i64 {
+    let mut state = stream_watermark_start();
+    state = stream_watermark_step(state, "begin", 10.0);
+    if (stream_watermark_command(state)) != "seed_watermark" { return 1; }
+    state = stream_watermark_step(state, "record", 8.0);
+    if (stream_watermark_command(state)) != "route_late" { return 2; }
+    state = stream_watermark_step(state, "record", 10.0);
+    if (stream_watermark_command(state)) != "route_ontime" { return 3; }
+    state = stream_watermark_step(state, "advance", 12.0);
+    if (stream_watermark_command(state)) != "emit_watermark" { return 4; }
+    state = stream_watermark_step(state, "advance", 11.0);
+    if (stream_watermark_command(state)) != "reject" { return 5; }
+    state = stream_watermark_step(state, "stop", 0.0);
+    if (stream_watermark_command(state)) != "flush_windows" { return 6; }
+    if (len(stream_watermark_step([], "bad", 0.0))) != 0 { return 7; }
+    if (stream_watermark_command(stream_watermark_step(stream_watermark_start(), "unrecognized", 0.0))) != "reject" { return 8; }
+    if (len(stream_watermark_replay(args_new(), [1]))) != 0 { return 9; }
+    let mut events = args_new();
+    events = args_push(events, "begin");
+    events = args_push(events, "record");
+    events = args_push(events, "record");
+    events = args_push(events, "advance");
+    events = args_push(events, "stop");
+    if (stream_watermark_command(stream_watermark_replay(events, [10, 8, 10, 12, 0]))) != "flush_windows" { return 10; }
+    let branch_0 = stream_watermark_step([0, 0, 0], "begin", 0.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && stream_watermark_command(branch_0) == "seed_watermark") != true { return 11; }
+    let branch_1 = stream_watermark_step([1, 0, 0], "advance", 1.0);
+    if (at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && stream_watermark_command(branch_1) == "emit_watermark") != true { return 12; }
+    let branch_2 = stream_watermark_step([1, 1, 0], "record", 0.0);
+    if (at(branch_2, 0) == 1.0 && at(branch_2, 1) == 1.0 && stream_watermark_command(branch_2) == "route_late") != true { return 13; }
+    let branch_3 = stream_watermark_step([1, 0, 0], "record", 0.0);
+    if (at(branch_3, 0) == 1.0 && at(branch_3, 1) == 0.0 && stream_watermark_command(branch_3) == "route_ontime") != true { return 14; }
+    let branch_4 = stream_watermark_step([1, 0, 0], "stop", 0.0);
+    if (at(branch_4, 0) == 2.0 && at(branch_4, 1) == 0.0 && stream_watermark_command(branch_4) == "flush_windows") != true { return 15; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn stream_watermark_check_name(code: i64) -> str {
+    if code == 1 { return "begin 10.0: seed_watermark"; }
+    if code == 2 { return "record 8.0: route_late"; }
+    if code == 3 { return "record 10.0: route_ontime"; }
+    if code == 4 { return "advance 12.0: emit_watermark"; }
+    if code == 5 { return "advance 11.0: reject"; }
+    if code == 6 { return "stop 0.0: flush_windows"; }
+    if code == 7 { return "len(stream_watermark_step([], \"bad\", 0.0))"; }
+    if code == 8 { return "stream_watermark_command(stream_watermark_step(stream_watermark_start(), \"unrecognized\", 0.0))"; }
+    if code == 9 { return "len(stream_watermark_replay(args_new(), [1]))"; }
+    if code == 10 { return "stream_watermark_command(stream_watermark_replay(events, [10, 8, 10, 12, 0]))"; }
+    if code == 11 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && stream_watermark_command(branch_0) == \"seed_watermark\""; }
+    if code == 12 { return "at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && stream_watermark_command(branch_1) == \"emit_watermark\""; }
+    if code == 13 { return "at(branch_2, 0) == 1.0 && at(branch_2, 1) == 1.0 && stream_watermark_command(branch_2) == \"route_late\""; }
+    if code == 14 { return "at(branch_3, 0) == 1.0 && at(branch_3, 1) == 0.0 && stream_watermark_command(branch_3) == \"route_ontime\""; }
+    if code == 15 { return "at(branch_4, 0) == 2.0 && at(branch_4, 1) == 0.0 && stream_watermark_command(branch_4) == \"flush_windows\""; }
+    ""
+}
