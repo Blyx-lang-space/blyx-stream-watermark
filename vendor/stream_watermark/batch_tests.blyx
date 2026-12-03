@@ -1,0 +1,23 @@
+use std::cli;
+use stream_watermark;
+use batch;
+
+fn main() {
+    let first = stream_watermark_replay_chunk(stream_watermark_start(), args_push(args_push(args_new(), "begin"), "unrecognized"), [10.0, 0]);
+    let checkpoint = stream_watermark_resume(first);
+    let tail = stream_watermark_replay_chunk(checkpoint, args_push(args_push(args_push(args_push(args_new(), "record"), "record"), "advance"), "stop"), [8.0, 10.0, 12.0, 0.0]);
+    if at(first, 0) != 1.0 || at(first, 1) != 1.0 || stream_watermark_command(checkpoint) != "seed_watermark" { process_exit(1); }
+    if at(tail, 0) != 0.0 || at(tail, 1) != 4.0 { process_exit(2); }
+    let expected = stream_watermark_replay(args_push(args_push(args_push(args_push(args_push(args_new(), "begin"), "record"), "record"), "advance"), "stop"), [10.0, 8.0, 10.0, 12.0, 0.0]);
+    let recovered = stream_watermark_resume(tail);
+    if len(recovered) != 3 || stream_watermark_command(recovered) != "flush_windows" { process_exit(3); }
+    let mut i = 0;
+    while i < 3 { if at(expected, i) != at(recovered, i) { process_exit(4); } i += 1; }
+    let empty = stream_watermark_replay_chunk(checkpoint, args_new(), []);
+    if at(empty, 0) != 0.0 || at(empty, 1) != 0.0 || stream_watermark_command(stream_watermark_resume(empty)) != "seed_watermark" { process_exit(5); }
+    if at(stream_watermark_replay_chunk(checkpoint, args_new(), [1]), 0) != 2.0 { process_exit(6); }
+    if at(stream_watermark_replay_chunk([], args_new(), []), 0) != 3.0 { process_exit(7); }
+    if len(stream_watermark_resume([0, 0, -1, 0, 0])) != 0 || len(stream_watermark_resume([7, 0, 0, 0, 0])) != 0 { process_exit(8); }
+    let refused = stream_watermark_replay_chunk(stream_watermark_start(), args_push(args_new(), "unrecognized"), [0]);
+    if at(refused, 0) != 1.0 || at(refused, 1) != 0.0 { process_exit(9); }
+}
